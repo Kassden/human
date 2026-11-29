@@ -64,7 +64,9 @@ agent can identify mismatches but cannot substitute for that judgment.
 
 Record a small source/change note outside the deliverable. Keep raw mail/chat,
 profile examples and real task evidence out of Git; the portable skill contains
-only generic instructions and clearly labelled synthetic tests. `forget` affects
-this private store, not originals, separately written exports, backups or global
-memories. Inspect its actual report and remove separately created profiles/exports
-when needed. No automatic memory writes, sending or mailbox draft creation.
+only generic instructions and clearly labelled synthetic tests. `forget` removes
+retrieval entries and cached profiles and blocks implicit reimport; it reports
+retained source snapshots, parent files and profile exports. It is not complete
+erasure of raw imports, originals, backups, external exports or global memories.
+Inspect its report and handle those separately when needed. No automatic memory
+writes, sending or mailbox draft creation.
