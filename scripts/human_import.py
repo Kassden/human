@@ -161,7 +161,7 @@ def conversation_candidates(path, limit):
 
 
 def ingest(store, source, author, register, candidates, counts):
-    from human import add_source
+    from human import add_source, read_store, _fresh
     store, source = private_store(store), Path(source).resolve()
     if not author.strip():
         raise ValueError('author must be nonempty')
@@ -169,7 +169,24 @@ def ingest(store, source, author, register, candidates, counts):
     snapshots.mkdir(mode=0o700, exist_ok=True)
     parent_hash = sha(source)
     ids = []
+    existing = read_store(store)
+    by_text = {(r['author'], r['register'], r['text']): r for r in existing['sources'].values()}
+    forgotten_hashes = {h for item in existing['forgotten'].values() for h in item.get('content_hashes', [])}
+    freshness_cache = {}
+    counts = dict(counts, candidate_count=len(candidates), reused_existing=0, forgotten_skipped=0)
     for item in candidates:
+        # Preserve the first immutable provenance across later rollout snapshots.
+        # A new snapshot URI must not duplicate old examples or undo a revocation.
+        if digest_text(item['text']) in forgotten_hashes:
+            counts['forgotten_skipped'] += 1
+            continue
+        old = by_text.get((author, register, item['text']))
+        if old is not None:
+            _fresh(old, freshness_cache)
+            if old['id'] not in ids:
+                ids.append(old['id'])
+            counts['reused_existing'] += 1
+            continue
         target = snapshots / (digest_text(item['text']) + '.txt')
         if target.exists():
             if target.read_text() != item['text']:
@@ -184,9 +201,11 @@ def ingest(store, source, author, register, candidates, counts):
                             evidence='Explicit source attribution; unaided human authorship not established',
                             register=register, uri=item['uri'], metadata=meta)
         ids.append(record['source_id'])
+        by_text[(author, register, item['text'])] = record
+    counts['selected'] = len(ids)
     report = {'version': 1, 'author': author, 'register': register, 'source_path': str(source),
               'source_sha256': parent_hash, 'source_ids': ids, 'coverage': counts,
-              'origin': 'attributed', 'scope': 'bounded candidate import; not complete corpus or strict-eligible writing'}
+              'origin': 'attributed', 'scope': 'New sources are attributed; existing reviewed qualifications preserved. Bounded candidate import, not complete corpus.'}
     report_path = store / ('import-' + register + '-' + digest_text(author + str(source))[:16] + '.json')
     # Reports are derived and replaceable; source/store data is maintained by the helper.
     fd = os.open(report_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)

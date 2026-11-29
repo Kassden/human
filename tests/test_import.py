@@ -125,6 +125,26 @@ class ImportTests(unittest.TestCase):
                                    '--include-attributed'], capture_output=True, text=True)
             self.assertNotEqual(stale.returncode, 0)
 
+    def test_refresh_does_not_duplicate_or_revive_forgotten_text(self):
+        from human import forget, read_store
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            one, two = tmp / 'snapshot1.jsonl', tmp / 'snapshot2.jsonl'
+            one.write_text('first immutable snapshot')
+            two.write_text('a later immutable snapshot')
+            candidate = {'text': 'A synthetic fixture utterance.', 'uri': 'snapshot1#line=1',
+                         'metadata': {'locator': {'line': 1}}}
+            store = tmp / 'private'
+            first = imp.ingest(store, one, 'fixture-author', 'chat', [candidate], {})
+            refreshed = dict(candidate, uri='snapshot2#line=1')
+            again = imp.ingest(store, two, 'fixture-author', 'chat', [refreshed], {})
+            self.assertEqual(first['source_ids'], again['source_ids'])
+            self.assertEqual(len(read_store(store)['sources']), 1)
+            forget(store, first['source_ids'][0])
+            final = imp.ingest(store, two, 'fixture-author', 'chat', [refreshed], {})
+            self.assertEqual(final['source_ids'], [])
+            self.assertEqual(final['coverage']['forgotten_skipped'], 1)
+
 
 if __name__ == '__main__':
     unittest.main()
