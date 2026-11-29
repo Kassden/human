@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -97,6 +98,32 @@ class ImportTests(unittest.TestCase):
             with path.open('a') as stream:
                 stream.write('true}\n')
             self.assertEqual(frozen.read_bytes(), original)
+
+    def test_actual_import_cli_and_profile_readback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            mail = tmp / 'messages.json'
+            mail.write_text(json.dumps([self.row()]))
+            store = tmp / 'private'
+            run = subprocess.run([sys.executable, str(SCRIPTS / 'human_import.py'),
+                                  '--store', str(store), 'emails', '--file', str(mail),
+                                  '--author', 'fixture-author', '--sender', 'author@example.test', '--limit', '2'],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            report = json.loads(run.stdout)
+            self.assertEqual(len(report['source_ids']), 1)
+            profile = subprocess.run([sys.executable, str(SCRIPTS / 'human.py'), '--store', str(store),
+                                      'profile', '--author', 'fixture-author', '--register', 'email',
+                                      '--include-attributed'], capture_output=True, text=True)
+            self.assertEqual(profile.returncode, 0, profile.stderr)
+            out = json.loads(profile.stdout)
+            self.assertEqual(out['source_ids'], report['source_ids'])
+            self.assertEqual(out['eligible_source_ids'], [])
+            mail.write_text('[]')
+            stale = subprocess.run([sys.executable, str(SCRIPTS / 'human.py'), '--store', str(store),
+                                   'profile', '--author', 'fixture-author', '--register', 'email',
+                                   '--include-attributed'], capture_output=True, text=True)
+            self.assertNotEqual(stale.returncode, 0)
 
 
 if __name__ == '__main__':
