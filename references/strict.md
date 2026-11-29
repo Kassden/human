@@ -20,7 +20,7 @@ passages individually, exclude quoted/forwarded/assistant-authored content, and
 record ambiguity. Caller-supplied evidence remains an assertion to inspect.
 
 For **me strict**, every selected unit must also belong to the resolved target
-author. Tiffany's copy may suit a general task but does not become Gabriel's voice.
+author. A colleague's copy may suit a general task but does not become your voice.
 Never infer the target solely from someone named in a quoted email.
 
 ## Actual helper workflow

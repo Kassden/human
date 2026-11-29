@@ -33,6 +33,11 @@ with an origin explanation. Role alone is not human-origin proof. Retain parent
 file/hash/message locator for derived snippets; compaction and duplicate representations
 must not inflate independent example counts.
 
+An active rollout is copied into a private immutable completed-record snapshot
+before ingestion. Later conversation appends are outside that snapshot's coverage;
+they do not invalidate already captured examples. Reimport explicitly to expand
+coverage. A normalized email archive is an existing dated source, not a live inbox.
+
 Profiles are private retrieval/example records, not model fine-tuning. Build
 register-specific profiles with `human.py profile --author ID --register email`
 or `chat`, optionally `--include-attributed` when assistance-unknown examples are
