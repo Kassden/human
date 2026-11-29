@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.mega/
+.human/
+private/
+corpus/
+profiles/
+*.mbox
+*.eml
+*.emlx
+*.sqlite*
+.DS_Store

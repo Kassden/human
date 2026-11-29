@@ -1,0 +1,4 @@
+interface:
+  display_name: "HUMAN"
+  short_description: "Source human work, adapt it, and write like me"
+  default_prompt: "Use $human to build this from relevant existing human work."
