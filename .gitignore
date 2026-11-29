@@ -11,3 +11,4 @@ profiles/
 *.emlx
 *.sqlite*
 .DS_Store
+docs/adr/*.md.lock
