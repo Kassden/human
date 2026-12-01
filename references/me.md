@@ -51,6 +51,12 @@ those examples and current facts. Preserve tighter task-specific wording constra
 Me strict permits only literal eligible originals from that author. A profile's
 style description is not a source sentence and cannot satisfy me strict.
 
+Keep required coverage and reader usefulness when applying the personal voice.
+If an author-restricted corpus lacks suitable explanations, expose the source gap;
+do not replace a requested guide with context-dependent chat quotations. General
+strict has no me restriction. Explicit adapt or ordinary me can make documented
+changes, but an explicit me strict task cannot be silently relaxed.
+
 ## Evaluate and maintain
 
 Keep source-linked positive examples, exceptions and observed statistics separate
