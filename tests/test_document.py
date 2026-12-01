@@ -1,5 +1,6 @@
 """Synthetic coverage failures model the actual quotation-for-guide substitution."""
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -105,6 +106,33 @@ class DocumentTests(unittest.TestCase):
                     if styles:z.writestr('word/styles.xml',styles)
                 with self.assertRaisesRegex(ValueError,'rendered PDF readback'):
                     doc.extract(native)
+
+    @unittest.skipUnless(shutil.which('pdftotext'), 'Optional PDF readback requires Poppler')
+    def test_actual_pdf_artifact_extraction_and_coverage(self):
+        # Minimal synthetic PDF, not a source-human-authorship fixture.
+        stream=b'BT /F1 12 Tf 72 720 Td (Capacity is 42 MWh.) Tj ET'
+        objects=[b'<< /Type /Catalog /Pages 2 0 R >>',
+                 b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+                 b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+                 b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+                 b'<< /Length '+str(len(stream)).encode()+b' >>\nstream\n'+stream+b'\nendstream']
+        raw=b'%PDF-1.4\n';offsets=[0]
+        for i,obj in enumerate(objects,1):
+            offsets.append(len(raw));raw+=str(i).encode()+b' 0 obj\n'+obj+b'\nendobj\n'
+        xref=len(raw);raw+=b'xref\n0 6\n0000000000 65535 f \n'
+        raw+=b''.join(f'{o:010d} 00000 n \n'.encode() for o in offsets[1:])
+        raw+=b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+str(xref).encode()+b'\n%%EOF\n'
+        native=self.root/'final.pdf';native.write_bytes(raw)
+        extracted=doc.extract(native);self.assertIn(b'Capacity is 42 MWh.',extracted)
+        self.text.write_bytes(extracted)
+        self.req.write_text(json.dumps({'version':1,'requirements':[{'id':'capacity','description':'Capacity assumption'}]}))
+        quote='Capacity is 42 MWh.';start=self.text.read_text().index(quote)
+        self.mapping.write_text(json.dumps({'version':1,'requirements_sha256':doc.sha(self.req.read_bytes()),
+            'output_sha256':doc.sha(extracted),'artifact':{'path':str(native),'sha256':doc.sha(raw)},
+            'items':[{'id':'capacity','status':'covered','start':start,'end':start+len(quote),'quote':quote}]}))
+        report=doc.check(self.req,self.mapping,self.text,native)
+        self.assertTrue(report['artifact_readback']);self.assertTrue(report['mechanical_coverage'])
+        self.assertEqual(report['rendered_visibility'],'not_evaluated')
 
 
 if __name__=='__main__':unittest.main()
