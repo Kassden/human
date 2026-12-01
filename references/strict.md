@@ -5,6 +5,22 @@ claim true or a collage suitable. It applies to text assembly; for a non-text st
 request clarify the intended reuse constraint if it is not inferable. Do not pretend
 sentence verification proves geometry, code behavior or artifact equivalence.
 
+Strict limits changes to wording; it does not waive the task's required coverage,
+accuracy or usefulness. Read documents.md for reports/explanations. Inventory the
+required topics from the brief and factual sources before selecting quotations.
+Do not drop a model input or explanation because no convenient sentence is found.
+Search further within a reasonable boundary, then expose any remaining gap as
+partial/incomplete work in the delivery note visible to the user. A hidden sidecar
+does not make omissions visible. Never mark the requested document complete merely
+because all selected quotations copied correctly.
+
+General strict can use eligible human authors other than the user. Search readable
+professional originals where chat fragments cannot stand on their own. Me strict
+alone adds the target-author restriction. Do not solve poor prose by preserving
+conversation shorthand that requires missing context. A copied sentence must still
+convey the intended meaning and fit its neighbors. Choose another complete passage
+when antecedents, chronology or assumptions are wrong; do not add invented glue.
+
 Select complete existing sentences, paragraphs or coherent whole originals from
 inspected, eligible human sources. Reordering and layout spacing are allowed.
 No newly written transitions, spelling/punctuation fixes, translations, name/number
@@ -40,6 +56,15 @@ returned by `units`; without unit_id it selects the whole original. Do not guess
 IDs or edit the source snapshot to manufacture a matching sentence. Omit `--author`
 for general strict; supply it for me strict. The output's `.human.json` sidecar
 retains mappings for verification. Keep both outside the portable repository.
+
+For derived excerpts, record the actual original snapshot hash and an exact text,
+JSON or JSONL anchor. `verify --require-anchors` additionally requires those anchors
+for every selected source. A compiled list labelled "originals" is not a substitute
+for replay to the real source. Old unanchored files can still receive a mechanical
+copy check, not qualified original-source verification. Run the document coverage
+check separately against text extracted from the final PDF/DOCX, not only the build
+script's selection list. Neither helper can certify the author's identity or whether
+a passage explains the required topic; perform that substantive review.
 
 A helper pass establishes exact mapping against recorded originals and labels,
 not author identity, real-world facts, reuse rights or coherence. Inspect those
