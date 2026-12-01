@@ -286,6 +286,165 @@ class HumanTests(unittest.TestCase):
         parent.unlink()
         self.cli('profile', '--author', 'me', '--register', 'email', ok=False)
 
+    def anchored_source(self, body, text, anchor, name='anchored'):
+        parent = self.root / (name + '.parent')
+        parent.write_bytes(body.encode('utf-8'))
+        snapshot = self.root / (name + '.txt')
+        snapshot.write_bytes(text.encode('utf-8'))
+        metadata = {'parent_path': str(parent), 'parent_sha256': human.digest(parent.read_bytes()),
+                    'anchor': anchor}
+        return parent, human.add_source(self.store, snapshot, 'me', 'human', 'Fixture assertion',
+                                         'email', metadata=metadata)
+
+    def test_anchor_unicode_offsets_and_original_assurance(self):
+        text = '你好 🐈 e\u0301\r\nExact.'
+        body = '🪷 ' + text + ' tail'
+        for kind in ('text', 'json', 'jsonl'):
+            anchor = {'kind': kind, 'start': 2, 'end': 2 + len(text)}
+            native = body
+            if kind != 'text':
+                anchor['pointer'] = ['messages', 0, 'body']
+                native = json.dumps({'messages': [{'body': body}]}, ensure_ascii=False)
+            if kind == 'jsonl':
+                anchor['line'] = 3
+                native = '{}\n\n' + native + '\n'
+            with self.subTest(kind=kind):
+                _, record = self.anchored_source(native, text, anchor, name=kind)
+                self.assertEqual(human._fresh(record), text)
+                out = self.root / (kind + '.out')
+                human.assemble(self.store, [{'source_id': record['id']}], out, 'me')
+                result = self.cli('verify', '--output', out, '--require-anchors', '--author', 'me')
+                self.assertTrue(result['original_mapping_verified'])
+                self.assertTrue(result['mechanical_copy_verified'])
+                self.assertEqual(result['original_anchor_status'], {record['id']: 'matched'})
+                self.assertEqual(result['semantic_status'], 'not_evaluated')
+                self.assertEqual(result['completion_status'], 'not_evaluated')
+                self.assertIn('authorship', result['scope'])
+        audit = self.cli('verify', '--require-anchors', '--author', 'me')
+        self.assertEqual(len(audit['source_ids']), 3)
+        self.assertIsNone(audit['mechanical_copy_verified'])
+
+    def test_fabricated_excerpt_with_valid_parent_hash_rejected(self):
+        native = json.dumps({'payload': {'role': 'user', 'content': [{'text': 'Actual user words.'}]}})
+        # The fixture snapshot is self-consistent; only replay from the native parent exposes it.
+        with self.assertRaisesRegex(ValueError, 'anchor text mismatch'):
+            self.anchored_source(native, 'Invented quotation.',
+                                 {'kind': 'json', 'pointer': ['payload', 'content', 0, 'text'],
+                                  'start': 0, 'end': 18})
+        self.assertEqual(human.read_store(self.store)['sources'], {})
+
+    def test_broken_anchor_fails_all_consumers_and_stale_parent(self):
+        parent, record = self.anchored_source(
+            json.dumps({'user': 'Original.', 'assistant': 'Invented.'}), 'Original.',
+            {'kind': 'json', 'pointer': ['user'], 'start': 0, 'end': 9})
+        output = self.root / 'out'
+        selection = [{'source_id': record['id']}]
+        human.assemble(self.store, selection, output)
+        profile = human.build_profile(self.store, 'me', 'email')
+        data = human.read_store(self.store)
+        data['sources'][record['id']]['metadata']['anchor']['pointer'] = ['assistant']
+        (self.store / 'store.json').write_bytes(human.encoded(data))
+        bad = data['sources'][record['id']]
+        for operation in (
+                lambda: human._fresh(bad), lambda: human.source_units(bad),
+                lambda: human.assemble(self.store, selection, self.root / 'broken'),
+                lambda: human.verify(self.store, output),
+                lambda: human.verify(self.store, require_anchors=True),
+                lambda: human.build_profile(self.store, 'me', 'email'),
+                lambda: human._export_profile(self.store, profile, self.root / 'export')):
+            with self.subTest(operation=operation), self.assertRaisesRegex(ValueError, 'anchor text mismatch'):
+                operation()
+        self.assertFalse((self.root / 'broken').exists())
+        data['sources'][record['id']] = record
+        (self.store / 'store.json').write_bytes(human.encoded(data))
+        parent.write_text('Changed parent')
+        with self.assertRaisesRegex(ValueError, 'Parent source changed'):
+            human.verify(self.store, output)
+
+    def test_anchor_validation_rejects_bad_bounds_pointer_types_and_lines(self):
+        parent = self.root / 'parent'
+        parent.write_text(json.dumps({'items': ['Exact.'], '0': 'Exact.'}))
+        source = self.root / 'excerpt'
+        source.write_text('Exact.')
+        base = {'kind': 'json', 'pointer': ['items', 0], 'start': 0, 'end': 6}
+        bad = [None, [], {}, dict(base, kind='xml'), dict(base, pointer='items/0'),
+               dict(base, pointer=['items', -1]), dict(base, pointer=['items', True]),
+               dict(base, pointer=['items', 1]), dict(base, pointer=['items', '0']),
+               dict(base, pointer=[0]), dict(base, pointer=['items']),
+               dict(base, pointer=['missing']), dict(base, pointer=['items', 0.0]),
+               dict(base, start=-1), dict(base, start=True), dict(base, end=False),
+               dict(base, start=1.0), dict(base, start=7), dict(base, end=7),
+               dict(base, end='6'), dict(base, start=2, end=1),
+               dict(base, kind='jsonl', line=0), dict(base, kind='jsonl', line=-1),
+               dict(base, kind='jsonl', line=True), dict(base, kind='jsonl', line=1.0),
+               dict(base, kind='jsonl', line=2)]
+        for anchor in bad:
+            with self.subTest(anchor=anchor), self.assertRaises(ValueError):
+                human.add_source(self.store, source, 'me', 'human', 'Fixture', metadata={
+                    'parent_path': str(parent), 'parent_sha256': human.digest(parent.read_bytes()),
+                    'anchor': anchor})
+        with self.assertRaisesRegex(ValueError, 'Parent path and hash'):
+            human.add_source(self.store, source, 'me', 'human', 'Fixture', metadata={'anchor': base})
+
+    def test_jsonl_wrong_role_field_or_line_does_not_match_user_quote(self):
+        rows = [{'payload': {'role': role, 'content': [{'text': text}], 'other': 'Other field.'}}
+                for role, text in [('assistant', 'Assistant words.'), ('user', 'User words.')]]
+        native = '\n'.join(json.dumps(row) for row in rows)
+        base = {'kind': 'jsonl', 'line': 2, 'pointer': ['payload', 'content', 0, 'text'],
+                'start': 0, 'end': 11}
+        for anchor in (dict(base, line=1), dict(base, pointer=['payload', 'other'])):
+            with self.subTest(anchor=anchor), self.assertRaisesRegex(ValueError, 'anchor text mismatch'):
+                self.anchored_source(native, 'User words.', anchor)
+        # Matching text in an assistant field is mechanically anchored, never user-authorship proof.
+        _, record = self.anchored_source(native, 'Assistant words.', dict(base, line=1, end=16))
+        audit = human.verify(self.store, author='me', require_anchors=True)
+        self.assertEqual(audit['original_anchor_status'][record['id']], 'matched')
+        self.assertEqual(audit['evidence_status'], 'caller_assertion_not_independently_verified')
+
+    def test_legacy_verify_qualifies_hash_only_and_require_anchors_fails(self):
+        _, legacy = self.source()
+        parent = self.root / 'unrelated-parent'
+        parent.write_text('Unrelated archive, with no matching quotation.')
+        snapshot = self.root / 'legacy-snapshot'
+        snapshot.write_text('A fabricated old excerpt.')
+        hash_only = human.add_source(self.store, snapshot, 'me', 'human', 'Fixture', metadata={
+            'parent_path': str(parent), 'parent_sha256': human.digest(parent.read_bytes())})
+        out = self.root / 'legacy.out'
+        human.assemble(self.store, [{'source_id': r['id']} for r in (legacy, hash_only)], out)
+        before = (self.store / 'store.json').read_bytes()
+        result = self.cli('verify', '--output', out)
+        self.assertTrue(result['valid'])
+        self.assertFalse(result['original_mapping_verified'])
+        self.assertEqual(result['original_anchor_status'], {
+            legacy['id']: 'missing', hash_only['id']: 'parent_hash_only'})
+        self.cli('verify', '--output', out, '--require-anchors', ok=False)
+        self.cli('verify', '--require-anchors', '--author', 'me', ok=False)
+        self.cli('verify', '--require-anchors', '--author', 'absent', ok=False)
+        self.assertEqual((self.store / 'store.json').read_bytes(), before)
+
+    def test_anchor_parent_parse_and_hash_cached_within_call(self):
+        native = json.dumps({'body': 'Exact.'})
+        for i in range(2):
+            snapshot = self.root / ('copy%d' % i)
+            snapshot.write_text('Exact.')
+            parent = self.root / 'native.json'
+            parent.write_text(native)
+            human.add_source(self.store, snapshot, 'me', 'human', 'Fixture', 'email', metadata={
+                'parent_path': str(parent), 'parent_sha256': human.digest(parent.read_bytes()),
+                'anchor': {'kind': 'json', 'pointer': ['body'], 'start': 0, 'end': 6}})
+        with mock.patch.object(human, '_file_hash', wraps=human._file_hash) as hashed, \
+                mock.patch.object(human.json, 'loads', wraps=json.loads) as parsed:
+            human.build_profile(self.store, 'me', 'email')
+            self.assertEqual(hashed.call_count, 1)
+            self.assertEqual(sum(call.args[0] == native for call in parsed.call_args_list), 1)
+        checksum = human._file_hash(parent)
+        def changed_after_hash(path):
+            path.write_text(native + ' ')
+            return checksum
+        with mock.patch.object(human, '_file_hash', side_effect=changed_after_hash):
+            with self.assertRaisesRegex(ValueError, 'changed while reading anchor'):
+                human.build_profile(self.store, 'me', 'email')
+
     def test_repository_store_and_export_guards_without_repo_write(self):
         path, record = self.source()
         blocked = human.SKILL_ROOT / ('.private-test-' + self.root.name)
