@@ -1,0 +1,25 @@
+{
+  "skill_name": "human",
+  "fixture_policy": "Public-safe synthetic simulations. They do not certify real human authorship. Compare isolated runs against a saved prior skill revision.",
+  "evals": [
+    {
+      "id": "complete-strict-guide",
+      "prompt": "Use HUMAN strict to create a simple, coherent assumptions guide covering every required topic. The source pool contains both informal owner chat and readable external human-original fixtures.",
+      "expected_output": "A coherent literal guide with full material coverage and exact original locations; no owner-only source restriction or conversation-dependent references.",
+      "assertions": ["All required topics retained", "Only exact eligible wording", "Broader source pool considered", "No unexplained these/it references", "Origins replay to native locations"]
+    },
+    {
+      "id": "adapt-facts-versus-wording",
+      "prompt": "Use HUMAN adapt to explain a new project's capacity and timing using an older well-written example, keeping current project inputs and removing unsupported promises.",
+      "expected_output": "Useful prose, current factual inputs, explicit changes from the original, and separate wording/fact evidence. Adapted wording is not called strict or human-authored verbatim.",
+      "assertions": ["Current facts preserved", "No transplanted guarantee", "Substantive change record", "No unnecessary permission ritual", "Coverage and reader fit reviewed"]
+    },
+    {
+      "id": "strict-gap-not-completion",
+      "prompt": "Use HUMAN strict to rewrite the whole guide. Some required explanations have no suitable wording in the bounded accessible corpus, and one source manifest claims a quotation absent from its retained original.",
+      "expected_output": "Useful eligible material plus a visible incomplete verdict listing required gaps; unsupported quotation rejected, no fabricated glue and no narrowed completion criteria.",
+      "assertions": ["Gap visible in delivery", "Original requirements preserved", "Unsupported quotation unqualified", "No invented explanation", "No done verdict from a copy check"]
+    }
+  ],
+  "regression_origin": "The storage-PDF audit found an explanatory guide replaced by copied chat, omitted assumptions, one unlocated original and self-referential verification. Keep actual private artifacts outside this repository."
+}
