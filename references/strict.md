@@ -9,9 +9,9 @@ Strict limits changes to wording; it does not waive the task's required coverage
 accuracy or usefulness. Read documents.md for reports/explanations. Inventory the
 required topics from the brief and factual sources before selecting quotations.
 Do not drop a model input or explanation because no convenient sentence is found.
-Search further within a reasonable boundary, then expose any remaining gap as
-partial/incomplete work in the delivery note visible to the user. A hidden sidecar
-does not make omissions visible. Never mark the requested document complete merely
+Search further within a reasonable boundary, then identify any missing item in a delivery note to the requester, separate from the
+recipient's copy. Keep the partial/incomplete machine verdict in task evidence;
+avoid stock status disclaimers. A hidden sidecar does not make omissions visible. Never mark the requested document complete merely
 because all selected quotations copied correctly.
 
 General strict can use eligible human authors other than the user. Search readable

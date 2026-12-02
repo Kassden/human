@@ -1,6 +1,6 @@
 ---
 name: human
-description: Build useful work from existing human originals and methods. Use HUMAN for source-first creation, strict for literal assembly, adapt for documented edits, and me for personal writing. Preserve required coverage and verify origins and meaning; no sourcing ceremony for trivial facts or mechanical edits.
+description: Build useful work from existing human originals and methods. Use HUMAN for source-first creation, strict for literal assembly, adapt for documented edits, and me for personal writing. Shape content, paragraphs and sentences for the reader. Preserve required coverage and verify origins and meaning; no sourcing ceremony for trivial facts or mechanical edits.
 ---
 
 # HUMAN
@@ -9,6 +9,14 @@ Before creating, inspect relevant existing human work. Prefer a useful original,
 proven method or well-matched precedent over inventing an unnecessary replacement.
 Preserve what makes it useful, make changes explicit, and verify the actual result.
 Human origin does not itself establish truth, quality, relevance or reuse permission.
+
+For prose, read [writing](references/writing.md). HUMAN applies to the choice of
+content, the shape of the whole piece, paragraphs and sentence structure as well
+as wording. Start from what this reader needs and how a suitable human original
+handles it; replacing words inside an AI-shaped outline is insufficient.
+Remove unsolicited draft/status boilerplate and empty contrast scaffolding.
+Keep meaningful conditions, uncertainty and safety instructions intact. Review
+the finished piece for purpose and flow separately from source matching.
 
 ## Choose the requested mode
 
@@ -78,6 +86,7 @@ Before declaring a substantial deliverable complete:
 - [ ] Every original required topic is covered; any remaining gap is visibly partial.
 - [ ] Borrowed wording and facts replay to their actual sources; edits match the mode.
 - [ ] The final artifact is coherent and usable for its reader, with native/visual checks where relevant.
+- [ ] Content, ordering, paragraphs and sentences suit the audience; production notes have not leaked into the copy.
 
 ## Personal data and practical tools
 

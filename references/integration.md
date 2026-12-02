@@ -11,8 +11,10 @@ Completion requires the original outcome and retained coverage, not a successful
 copy check. Link each required topic to final-artifact evidence and separate factual
 inputs from wording sources. Megaskill acceptance must not shrink to the source
 sentences the agent happened to find. Keep gaps visible to the user and record a
-partial verdict until resolved; no session lock or extra permission mechanism is
-created by a missing quotation.
+partial verdict in task evidence until resolved. Tell the requester the specific
+missing item plainly, outside recipient copy; do not inject machine verdicts or
+generic draft/not-final disclaimers into the artifact. No session lock or extra
+permission mechanism is created by a missing quotation.
 
 Use format-specific skills/tools for actual editing and verification. HUMAN applies
 one shared method across formats without promising a converter for each. If no

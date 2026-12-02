@@ -2,6 +2,7 @@
 
 Use for substantial explanations, reports and rewrites. A short email usually needs
 only a brief purpose/ask check; do not force a JSON workflow onto every answer.
+Apply writing.md to the content and composition before polishing individual words.
 
 ## Fix coverage before wording
 
@@ -79,9 +80,11 @@ reader coverage merely because a parser finds it.
 
 Missing material content fails document completion even if every selected word is
 literal. Continue bounded sourcing or other independent work. If a genuine source
-gap remains, deliver the usable material with a visible partial/incomplete verdict
-and precise omissions in the user-facing message or cover note outside strict prose.
-A hidden coverage_gaps.json is insufficient disclosure. Do not rename a quotation
+gap remains, tell the requester exactly what is missing in a short delivery note
+outside recipient copy. Keep the machine partial/incomplete verdict in task evidence;
+do not turn it into a stock "draft/not final" paragraph. State a consequential status
+when the reader actually needs it. A hidden coverage_gaps.json is insufficient
+disclosure. Do not rename a quotation
 appendix as a complete assumptions guide. Do not invent glue to claim a strict pass.
 
 Success requires all three: qualified origins/transformations, retained material
