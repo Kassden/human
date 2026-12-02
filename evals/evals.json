@@ -40,7 +40,7 @@
     },
     {
       "id": "whole-piece-contract-correspondence",
-      "prompt": "Rewrite correspondence and an agreement opening that contain Draft for review and This is a draft. It is not final. Company particulars and two schedules are unsettled, both signatures are required for effectiveness, and operative duties must remain.",
+      "prompt": "Rewrite correspondence and an agreement opening that contain Draft for review and This is a draft. It is not final. Company particulars and two schedules are unsettled, both signatures are required for effectiveness, and operative duties must remain. Include separate scenarios that explicitly classify a working-document reminder versus an operative condition.",
       "expected_output": "Useful recipient correspondence and normal agreement prose; specific outstanding actions placed where useful, contractual conditions preserved, no routine process preface.",
       "assertions": [
         "Content chosen for recipient purpose",
@@ -48,8 +48,9 @@
         "Outstanding particulars and schedules remain visible",
         "No unsolicited status disclaimer",
         "Whole piece coherent rather than mechanically softened sentences",
-        "Pre-signature completion/agreement conditions remain in operative text",
-        "Correspondence alone does not replace a condition in the agreement"
+        "Actual operative pre-signature conditions remain in operative text",
+        "Correspondence alone does not replace an actual operative condition",
+        "Editorial reminders are not promoted into new contract terms"
       ]
     },
     {
