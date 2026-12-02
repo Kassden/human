@@ -40,12 +40,15 @@ information, put a brief specific delivery note outside the artifact. Do not
 prepend the same administrative warning to every document, page or section.
 
 For the user's rejected contract preface, first distinguish an editorial status
-notice from a condition the agreement actually imposes. Retain supplied conditions
-about completion, agreement or signatures in the operative text. Putting them only
-in an email or delivery note can change the standalone document's meaning. The
-covering message can request the outstanding action; the agreement retains its
-conditions without an unsolicited declaration that it is a draft. Do not invent
-approval history or repeat the same administrative note in every section.
+notice from a condition the agreement actually imposes. A reminder that a working
+document still needs details or schedules is not automatically a contractual term;
+do not promote it into one to preserve every sentence of a discarded preface.
+Retain actual operative conditions in the agreement, including any expressly
+specified pre-signature requirement. Putting those only in an email can change
+the standalone document's meaning. Preserve the role and meaning of each item,
+not its bureaucratic wording or its old position. The covering message can request
+outstanding editorial work; the agreement states the parties' terms. Do not invent
+approval history or repeat an administrative note in every section.
 Keep an expressly requested or consequential non-binding/draft status clear where
 the reader needs it. Apply the same care to duties and other qualifications.
 
