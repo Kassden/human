@@ -17,6 +17,11 @@ not an arbitrary outline with human-sounding synonyms dropped into the slots.
 For me, match the user's relevant register and expressed preferences; casual chat
 does not set the structure of every business document.
 
+Use a fitting passage directly when it already does the job. Adaptation does not
+require embellishment. Reordering must not invent a backstory, customer intention
+or promise; stop when the reader has what they need. An extra closing clause about
+why the reader is considering a change can introduce a fact the sources never gave.
+
 Build paragraphs around connected ideas. Let sentence length and syntax follow
 the relationships between those ideas. Use concrete actors and actions where they
 help, and give enough context to make references clear. Do not manufacture variety
@@ -34,14 +39,15 @@ action once, in the place where it helps them. If only the requester needs that
 information, put a brief specific delivery note outside the artifact. Do not
 prepend the same administrative warning to every document, page or section.
 
-For the user's rejected contract preface, distinguish three things: an operative
-condition such as taking effect on signature belongs in the agreement; a request
-to settle missing particulars or schedules may belong in the covering message;
-an unsolicited declaration that the document is a draft can usually go. Preserve
-what needs agreement without inventing approval history or saying it twice.
-Do not move an operative duty or qualification out of a contract merely to make
-the prose lighter. Keep an expressly requested or consequential non-binding/draft
-status clear where the reader needs it.
+For the user's rejected contract preface, first distinguish an editorial status
+notice from a condition the agreement actually imposes. Retain supplied conditions
+about completion, agreement or signatures in the operative text. Putting them only
+in an email or delivery note can change the standalone document's meaning. The
+covering message can request the outstanding action; the agreement retains its
+conditions without an unsolicited declaration that it is a draft. Do not invent
+approval history or repeat the same administrative note in every section.
+Keep an expressly requested or consequential non-binding/draft status clear where
+the reader needs it. Apply the same care to duties and other qualifications.
 
 ## Use contrasts only when they explain something
 
