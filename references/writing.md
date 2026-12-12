@@ -52,24 +52,46 @@ approval history or repeat an administrative note in every section.
 Keep an expressly requested or consequential non-binding/draft status clear where
 the reader needs it. Apply the same care to duties and other qualifications.
 
-## Use contrasts only when they explain something
+## State facts and evidence limits directly
 
-Empty negation pairs such as "It is not X. It is Y" and "not just a supplier, but
-a partner" often supply a rhythm without useful content. Say what matters directly
-unless the distinction resolves a real ambiguity for this reader. Inspect the
-purpose, not just those strings: synonymous scaffolding has the same problem.
+Avoid habitual contrast frames: "X, not Y", "X—not Y", "not X but Y",
+"This is X rather than Y" and "This is not X. It is Y." Apply this to prose,
+headings, bullets, table cells, plans and status updates. A genuine evidence limit
+does not automatically justify this structure. Keep the information and express
+it directly. Merely changing the conjunction or punctuation leaves the habit intact.
 
-Negatives are ordinary language. Keep a useful correction, a genuine limitation,
-an exclusion that changes rights or scope, and safety instructions such as
-"Do not switch on the inverter while maintenance is in progress." Do not turn
-this correction into a global ban on "not", disclaimers or short sentences.
+For example, replace "These are supply relationships, not confirmed physical
+locations" with "The circuit labels identify the buildings supplied by each room.
+I still need to match the room numbers to locations on the architectural plans."
+Use the second sentence when the requested location mapping remains unresolved.
+Answer the reader's actual question; a table of buildings served cannot substitute
+for a requested map of room locations.
+
+Let verification gaps drive the work. In a plan, write the action: "Match each
+numbered distribution room to its location on the architectural plans." In a
+finished document, perform required checks and present their results. Keep routine
+remarks about the agent's completeness, confidence or diligence in work records.
+If an unresolved fact materially affects the reader, state the specific unknown,
+assumption or dependency once where it is useful. Preserve truthful disclosure
+of unfinished work to the requester without turning it into a document preface.
+
+Reserve an explicit contrast for a requested comparison or correction of a specific
+mistaken statement the reader actually made. Do not invent a misconception to
+refute. Even in those cases, avoid repeating the same frame throughout the piece.
+
+Preserve meaningful negatives, operative exclusions and safety instructions such
+as "Do not switch on the inverter while maintenance is in progress." Keep required
+quotations exact; in strict assembly, select another suitable original when needed.
+This editorial rule does not authorize inventing facts or altering literal sources.
 
 ## Read the finished piece independently of the source ledger
 
 Would a competent person in this relationship choose this content and arrange it
 this way? Check each paragraph's contribution, missing context, repeated points,
-unnecessary obvious truths, generic promises, artificial contrasts and abrupt
-joins. If only the vocabulary improved, reconsider the selection and structure.
+unnecessary obvious truths, generic promises, repeated correction/disclaimer frames
+and abrupt joins. Check evidence qualifications too: do they give the reader a
+specific fact or needed action, or merely describe the agent's own work? If only
+the vocabulary improved, reconsider the selection and structure.
 Check facts, required coverage and operative meaning again after editing.
 
 In strict modes, improve selection, ordering and coherent passage choice within

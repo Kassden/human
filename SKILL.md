@@ -14,7 +14,9 @@ For prose, read [writing](references/writing.md). HUMAN applies to the choice of
 content, the shape of the whole piece, paragraphs and sentence structure as well
 as wording. Start from what this reader needs and how a suitable human original
 handles it; replacing words inside an AI-shaped outline is insufficient.
-Remove unsolicited draft/status boilerplate and empty contrast scaffolding.
+State facts and material unknowns directly. Avoid habitual "X, not Y" and
+"not X but Y" framing, including evidence qualifications. Remove unsolicited
+draft/status boilerplate and commentary about how completely the agent worked.
 Keep meaningful conditions, uncertainty and safety instructions intact. Review
 the finished piece for purpose and flow separately from source matching.
 
