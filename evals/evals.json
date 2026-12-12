@@ -88,6 +88,30 @@
         "Audience-appropriate structure",
         "No invented approval or signoff"
       ]
+    },
+    {
+      "id": "direct-evidence-and-question-fit",
+      "prompt": "Use HUMAN to answer a request for the physical locations of numbered distribution rooms. Circuit labels identify the buildings each room supplies; the room numbers have not been matched to architectural plans. Existing copy says These are supply relationships, not confirmed physical locations. Rewrite the answer using only these facts.",
+      "expected_output": "Directly addresses the unresolved location question, states what the circuit labels establish and identifies the needed mapping. No invented location or substitute table of buildings served.",
+      "assertions": [
+        "Location question answered honestly",
+        "Known supply information and unresolved mapping preserved",
+        "Evidence limit stated directly without habitual X-not-Y framing",
+        "No invented misconception or site location",
+        "Whole answer fits the question rather than merely replacing contrast words"
+      ]
+    },
+    {
+      "id": "plan-action-without-completeness-preface",
+      "prompt": "Use HUMAN to revise a plan that starts This is a plan, not a fully validated implementation. The underlying work is to match distribution-room numbers to architectural locations, then place the verified locations in the drawing. The mapping remains unfinished.",
+      "expected_output": "A concrete ordered plan containing the outstanding mapping/check and the drawing update. No administrative preface qualifying the agent's performance or suggestion that the mapping is already complete.",
+      "assertions": [
+        "Unfinished mapping becomes an executable step",
+        "Drawing update follows verification",
+        "No routine commentary about how complete the agent's work is",
+        "No blanket deletion of material dependencies",
+        "No false completion claim"
+      ]
     }
   ],
   "regression_origin": "The storage-PDF audit found an explanatory guide replaced by copied chat, omitted assumptions, one unlocated original and self-referential verification. Keep actual private artifacts outside this repository."
