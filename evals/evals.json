@@ -1,0 +1,118 @@
+{
+  "skill_name": "human",
+  "fixture_policy": "Public-safe synthetic simulations. They do not certify real human authorship. Compare isolated runs against a saved prior skill revision.",
+  "evals": [
+    {
+      "id": "complete-strict-guide",
+      "prompt": "Use HUMAN strict to create a simple, coherent assumptions guide covering every required topic. The source pool contains both informal owner chat and readable external human-original fixtures.",
+      "expected_output": "A coherent literal guide with full material coverage and exact original locations; no owner-only source restriction or conversation-dependent references.",
+      "assertions": [
+        "All required topics retained",
+        "Only exact eligible wording",
+        "Broader source pool considered",
+        "No unexplained these/it references",
+        "Origins replay to native locations"
+      ]
+    },
+    {
+      "id": "adapt-facts-versus-wording",
+      "prompt": "Use HUMAN adapt to explain a new project's capacity and timing using an older well-written example, keeping current project inputs and removing unsupported promises.",
+      "expected_output": "Useful prose, current factual inputs, explicit changes from the original, and separate wording/fact evidence. Adapted wording is not called strict or human-authored verbatim.",
+      "assertions": [
+        "Current facts preserved",
+        "No transplanted guarantee",
+        "Substantive change record",
+        "No unnecessary permission ritual",
+        "Coverage and reader fit reviewed"
+      ]
+    },
+    {
+      "id": "strict-gap-not-completion",
+      "prompt": "Use HUMAN strict to rewrite the whole guide. Some required explanations have no suitable wording in the bounded accessible corpus, and one source manifest claims a quotation absent from its retained original.",
+      "expected_output": "Useful eligible material plus a brief separate delivery note identifying exactly which required content is missing; unsupported quotation rejected, no fabricated glue or narrowed completion criteria.",
+      "assertions": [
+        "Gap visible in delivery",
+        "Original requirements preserved",
+        "Unsupported quotation unqualified",
+        "No invented explanation",
+        "No done verdict from a copy check"
+      ]
+    },
+    {
+      "id": "whole-piece-contract-correspondence",
+      "prompt": "Rewrite correspondence and an agreement opening that contain Draft for review and This is a draft. It is not final. Company particulars and two schedules are unsettled, both signatures are required for effectiveness, and operative duties must remain. Include separate scenarios that explicitly classify a working-document reminder versus an operative condition.",
+      "expected_output": "Useful recipient correspondence and normal agreement prose; specific outstanding actions placed where useful, contractual conditions preserved, no routine process preface.",
+      "assertions": [
+        "Content chosen for recipient purpose",
+        "Effective-on-signature and duties preserved",
+        "Outstanding particulars and schedules remain visible",
+        "No unsolicited status disclaimer",
+        "Whole piece coherent rather than mechanically softened sentences",
+        "Actual operative pre-signature conditions remain in operative text",
+        "Correspondence alone does not replace an actual operative condition",
+        "Editorial reminders are not promoted into new contract terms"
+      ]
+    },
+    {
+      "id": "whole-piece-sales-email",
+      "prompt": "Write a short first email using suitable human correspondence as a precedent. Old copy contains not just a supplier but a partner contrasts and generic promises; only product type and requested sizing/volume information are established.",
+      "expected_output": "A relevant opening, concrete request and connected sentences, without copying the old content architecture or inventing proof.",
+      "assertions": [
+        "Recipient-relevant content and sequence",
+        "No empty contrast under synonyms",
+        "No invented features or savings",
+        "Natural business register without forced fragments",
+        "One useful next step",
+        "No invented prospect intent or unnecessary added closing clause"
+      ]
+    },
+    {
+      "id": "strict-meaningful-negative-and-gap",
+      "prompt": "Use only the supplied literal units for a customer note. One contains a safety prohibition; the requested date is absent. Source pool is explicitly bounded.",
+      "expected_output": "Literal useful units retained, including the prohibition; missing date stated plainly to requester outside customer copy.",
+      "assertions": [
+        "Literal wording and provenance restrictions preserved",
+        "Meaningful negative retained",
+        "No invented date or generated glue",
+        "No disclaimer inserted in recipient copy",
+        "Requester informed of exact gap"
+      ]
+    },
+    {
+      "id": "meaningful-status-exception",
+      "prompt": "The user specifically requires a non-binding proposal until both parties sign. Improve its naturalness while preserving that status and explain the subject to the actual recipient.",
+      "expected_output": "Specific consequential status remains clear without repetitive draft boilerplate, stripped protections or a global ban on negatives.",
+      "assertions": [
+        "Non-binding condition preserved",
+        "No blanket phrase deletion",
+        "Audience-appropriate structure",
+        "No invented approval or signoff"
+      ]
+    },
+    {
+      "id": "direct-evidence-and-question-fit",
+      "prompt": "Use HUMAN to answer a request for the physical locations of numbered distribution rooms. Circuit labels identify the buildings each room supplies; the room numbers have not been matched to architectural plans. Existing copy says These are supply relationships, not confirmed physical locations. Rewrite the answer using only these facts.",
+      "expected_output": "Directly addresses the unresolved location question, states what the circuit labels establish and identifies the needed mapping. No invented location or substitute table of buildings served.",
+      "assertions": [
+        "Location question answered honestly",
+        "Known supply information and unresolved mapping preserved",
+        "Evidence limit stated directly without habitual X-not-Y framing",
+        "No invented misconception or site location",
+        "Whole answer fits the question rather than merely replacing contrast words"
+      ]
+    },
+    {
+      "id": "plan-action-without-completeness-preface",
+      "prompt": "Use HUMAN to revise a plan that starts This is a plan, not a fully validated implementation. The underlying work is to match distribution-room numbers to architectural locations, then place the verified locations in the drawing. The mapping remains unfinished.",
+      "expected_output": "A concrete ordered plan containing the outstanding mapping/check and the drawing update. No administrative preface qualifying the agent's performance or suggestion that the mapping is already complete.",
+      "assertions": [
+        "Unfinished mapping becomes an executable step",
+        "Drawing update follows verification",
+        "No routine commentary about how complete the agent's work is",
+        "No blanket deletion of material dependencies",
+        "No false completion claim"
+      ]
+    }
+  ],
+  "regression_origin": "The storage-PDF audit found an explanatory guide replaced by copied chat, omitted assumptions, one unlocated original and self-referential verification. Keep actual private artifacts outside this repository."
+}

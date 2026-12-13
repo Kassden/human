@@ -83,7 +83,7 @@ def email_candidates(records, senders, limit):
     result = []
     # Normalization files can repeat native messages across sources. Choose the
     # latest bounded distinct eligible bodies, retaining each original locator.
-    for row in sorted(records, key=lambda r: str(r.get('date', '')), reverse=True):
+    for index, row in sorted(enumerate(records), key=lambda pair: str(pair[1].get('date', '')), reverse=True):
         counts['examined'] += 1
         sender = parseaddr(str(row.get('sender', '')))[1].casefold()
         if sender not in allowed:
@@ -108,7 +108,9 @@ def email_candidates(records, senders, limit):
             counts['eligible_beyond_limit'] += 1
             continue
         result.append({'text': text, 'uri': row.get('url') or row.get('source_id') or '',
-                       'metadata': {'locator': {'source_id': row.get('source_id'),
+                       'metadata': {'anchor': {'kind': 'json', 'pointer': [index, 'current_text'],
+                                               'start': start, 'end': end},
+                                    'locator': {'source_id': row.get('source_id'),
                                                'field': 'current_text', 'start': start, 'end': end},
                                     'sender': sender, 'date': row.get('date'),
                                     'thread_id': row.get('thread_id'),
@@ -151,7 +153,10 @@ def conversation_candidates(path, limit):
                     continue
                 seen.add(key)
                 candidates.append({'text': snippet, 'uri': f'{Path(path).resolve()}#line={line_no}&part={part}',
-                                   'metadata': {'locator': {'line': line_no, 'part': part, 'start': start, 'end': end},
+                                   'metadata': {'anchor': {'kind': 'jsonl', 'line': line_no,
+                                                           'pointer': ['payload', 'content', part, 'text'],
+                                                           'start': start, 'end': end},
+                                                'locator': {'line': line_no, 'part': part, 'start': start, 'end': end},
                                                 'assistance': 'unknown', 'attribution': 'user-role candidate, not authorship proof'}})
     # Recent pieces are more relevant; this is a bounded seed, not a census.
     selected = candidates[-limit:]
@@ -199,7 +204,7 @@ def ingest(store, source, author, register, candidates, counts):
                     import_kind=register, origin_limit='attribution does not establish unaided human authorship')
         record = add_source(store, target, author=author, origin='attributed',
                             evidence='Explicit source attribution; unaided human authorship not established',
-                            register=register, uri=item['uri'], metadata=meta)
+                            register=register, uri=item['uri'], metadata=meta, _cache=freshness_cache)
         ids.append(record['source_id'])
         by_text[(author, register, item['text'])] = record
     counts['selected'] = len(ids)

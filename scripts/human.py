@@ -77,7 +77,8 @@ def read_store(store):
     return data
 
 
-def add_source(store, path, author, origin, evidence, register='general', uri='', metadata=None, *, restore=False):
+def add_source(store, path, author, origin, evidence, register='general', uri='', metadata=None, *, restore=False,
+               _cache=None):
     if origin not in ORIGINS or register not in REGISTERS:
         raise ValueError('Invalid origin or register')
     if not isinstance(author, str) or not author.strip():
@@ -98,7 +99,7 @@ def add_source(store, path, author, origin, evidence, register='general', uri=''
               'author': author, 'origin': origin, 'evidence': evidence,
               'evidence_status': 'caller_assertion_not_independently_verified',
               'register': register, 'uri': uri, 'metadata': metadata or {}}
-    _fresh(record)
+    _fresh(record, _cache)
     with _locked(store) as root:
         data = read_store(root)
         revoked = [key for key, value in data['forgotten'].items()
@@ -128,12 +129,66 @@ def _file_hash(path):
     return checksum.hexdigest()
 
 
+def _anchor_text(parent, anchor, cache):
+    """Replay Unicode offsets in a concrete parent body, without certifying origin."""
+    if not isinstance(anchor, dict):
+        raise ValueError('Anchor must be an object')
+    kind = anchor.get('kind')
+    fields = {'kind', 'start', 'end'}
+    if kind in ('json', 'jsonl'):
+        fields.add('pointer')
+    if kind == 'jsonl':
+        fields.add('line')
+    if kind not in ('text', 'json', 'jsonl') or set(anchor) != fields:
+        raise ValueError('Invalid anchor kind or fields')
+    start, end = anchor['start'], anchor['end']
+    if type(start) is not int or type(end) is not int or not 0 <= start <= end:
+        raise ValueError('Invalid anchor bounds')
+    key = ('parent_text', parent)
+    if key not in cache:
+        raw = parent.read_bytes()
+        if digest(raw) != cache[parent]:
+            raise ValueError('Parent source changed while reading anchor')
+        cache[key] = raw.decode('utf-8')
+    body = cache[key]
+    if kind in ('json', 'jsonl'):
+        pointer = anchor['pointer']
+        if not isinstance(pointer, list) or any(
+                type(p) not in (str, int) or (type(p) is int and p < 0) for p in pointer):
+            raise ValueError('Invalid anchor pointer')
+        if kind == 'jsonl':
+            line = anchor['line']
+            if type(line) is not int or line < 1:
+                raise ValueError('Invalid anchor line')
+            lines_key = ('parent_lines', parent)
+            if lines_key not in cache:
+                cache[lines_key] = body.split('\n')
+            lines = cache[lines_key]
+            if line > len(lines):
+                raise ValueError('Anchor line out of bounds')
+            body = lines[line - 1]
+        parsed_key = ('parent_json', parent, anchor.get('line'))
+        if parsed_key not in cache:
+            cache[parsed_key] = json.loads(body)
+        body = cache[parsed_key]
+        for part in pointer:
+            if isinstance(body, dict) and type(part) is str and part in body:
+                body = body[part]
+            elif isinstance(body, list) and type(part) is int and part < len(body):
+                body = body[part]
+            else:
+                raise ValueError('Anchor pointer does not resolve')
+    if not isinstance(body, str) or end > len(body):
+        raise ValueError('Anchor must select a string within bounds')
+    return body[start:end]
+
+
 def _fresh(record, cache=None):
     raw = Path(record['path']).read_bytes()
     if digest(raw) != record['sha256'] or raw.decode('utf-8') != record['text']:
         raise ValueError('Source changed: ' + record['id'])
     metadata = record.get('metadata', {})
-    if 'parent_path' in metadata or 'parent_sha256' in metadata:
+    if 'parent_path' in metadata or 'parent_sha256' in metadata or 'anchor' in metadata:
         if not metadata.get('parent_path') or not metadata.get('parent_sha256'):
             raise ValueError('Parent path and hash must both be supplied')
         parent = Path(metadata['parent_path']).expanduser().resolve(strict=True)
@@ -143,6 +198,8 @@ def _fresh(record, cache=None):
             cache[parent] = _file_hash(parent)
         if cache[parent] != metadata['parent_sha256']:
             raise ValueError('Parent source changed: ' + record['id'])
+        if 'anchor' in metadata and _anchor_text(parent, metadata['anchor'], cache) != record['text']:
+            raise ValueError('Parent anchor text mismatch: ' + record['id'])
     return record['text']
 
 
@@ -237,12 +294,12 @@ def source_units(record, *, _cache=None):
     return units + sentences
 
 
-def _replay(data, selection, author=None):
+def _replay(data, selection, author=None, *, _cache=None):
     if not isinstance(selection, list) or not selection:
         raise ValueError('Selection must be a nonempty list')
     parts = []
     inputs = {}
-    cache = {}
+    cache = {} if _cache is None else _cache
     for item in selection:
         if (not isinstance(item, dict) or set(item) not in ({'source_id'}, {'source_id', 'unit_id'})
                 or not isinstance(item.get('source_id'), str)):
@@ -294,22 +351,45 @@ def assemble(store, selection, output, author=None):
     return receipt
 
 
-def verify(store, output, author=None):
-    output = Path(output).expanduser()
-    receipt = json.loads(Path(str(output) + '.human.json').read_bytes())
-    if (not isinstance(receipt, dict) or receipt.get('version') != VERSION
-            or receipt.get('mode') != 'strict' or receipt.get('separator') != SEPARATOR
-            or not isinstance(receipt.get('author'), (str, type(None)))):
-        raise ValueError('Invalid strict sidecar')
-    if author is not None and receipt['author'] != author:
-        raise ValueError('Requested author does not match sidecar')
+def verify(store, output=None, author=None, require_anchors=False):
+    if output is None and not require_anchors:
+        raise ValueError('Verify requires output or require_anchors')
+    if output is not None:
+        output = Path(output).expanduser()
+        receipt = json.loads(Path(str(output) + '.human.json').read_bytes())
+        if (not isinstance(receipt, dict) or receipt.get('version') != VERSION
+                or receipt.get('mode') != 'strict' or receipt.get('separator') != SEPARATOR
+                or not isinstance(receipt.get('author'), (str, type(None)))):
+            raise ValueError('Invalid strict sidecar')
+        if author is not None and receipt['author'] != author:
+            raise ValueError('Requested author does not match sidecar')
+        author = receipt['author']
     with _locked(store):
-        expected, inputs = _replay(read_store(store), receipt.get('selection'), receipt['author'])
-        if (output.read_bytes() != expected or receipt.get('output_sha256') != digest(expected)
-                or receipt.get('inputs') != inputs):
-            raise ValueError('Output or sidecar hash/replay mismatch')
-    return {'valid': True, 'author': receipt['author'], 'source_ids': list(inputs),
-            'evidence_status': 'caller_assertion_not_independently_verified'}
+        data, cache = read_store(store), {}
+        if output is not None:
+            expected, inputs = _replay(data, receipt.get('selection'), author, _cache=cache)
+            if (output.read_bytes() != expected or receipt.get('output_sha256') != digest(expected)
+                    or receipt.get('inputs') != inputs):
+                raise ValueError('Output or sidecar hash/replay mismatch')
+            records = [data['sources'][sid] for sid in inputs]
+        else:
+            records = [r for r in data['sources'].values() if author is None or r['author'] == author]
+        statuses = {}
+        for record in records:
+            _fresh(record, cache)
+            metadata = record.get('metadata', {})
+            statuses[record['id']] = ('matched' if 'anchor' in metadata else
+                                      'parent_hash_only' if 'parent_path' in metadata else 'missing')
+        anchored = bool(statuses) and all(s == 'matched' for s in statuses.values())
+        if require_anchors and not anchored:
+            raise ValueError('Actual original anchors required for every selected source (nonempty selection)')
+    return {'valid': True, 'author': author, 'source_ids': list(statuses),
+            'mechanical_copy_verified': True if output is not None else None,
+            'original_anchor_status': statuses, 'original_mapping_verified': anchored,
+            'semantic_status': 'not_evaluated', 'completion_status': 'not_evaluated',
+            'evidence_status': 'caller_assertion_not_independently_verified',
+            'scope': 'Exact copying and available original anchors only; role, authorship, rights, '
+                     'meaning and task completion are not certified. Parent hash alone is not an anchor.'}
 
 
 def build_profile(store, author, register, include_attributed=False):
@@ -420,7 +500,8 @@ def main(argv=None):
     sub.add_argument('--output', required=True)
     sub.add_argument('--author')
     sub = commands.add_parser('verify')
-    sub.add_argument('--output', required=True)
+    sub.add_argument('--output')
+    sub.add_argument('--require-anchors', action='store_true')
     sub.add_argument('--author')
     sub = commands.add_parser('profile')
     sub.add_argument('--author', required=True)
@@ -444,7 +525,7 @@ def main(argv=None):
         elif args.command == 'assemble':
             result = assemble(args.store, json.loads(Path(args.selection).read_bytes()), args.output, args.author)
         elif args.command == 'verify':
-            result = verify(args.store, args.output, args.author)
+            result = verify(args.store, args.output, args.author, args.require_anchors)
         elif args.command == 'forget':
             result = forget(args.store, args.source)
         else:

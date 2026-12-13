@@ -15,6 +15,29 @@ suffice. For substantial artifacts record:
   before/after or entity delta when necessary to inspect a substantive edit.
 - Output path/hash and the actual check proving the requested result.
 
+Maintain two independent evidence links: factual evidence for values/business rules,
+and wording evidence for the actual borrowed passage. A manufacturer's definition
+can explain capacity without proving this project's capacity. A spreadsheet can
+verify an input without being a human-authored sentence. Preserve units, dates and
+scope; do not transplant another organisation's number into the explanation.
+
+For each derived excerpt retain a pre-existing original snapshot and hash plus
+exact location: page/region for a document, native field for mail, or native message
+and character span for chat. Replay against that source, not a newly compiled list
+of supposed originals. Record extraction/normalization separately. An unsupported
+quotation stays unqualified even if it matches the assembled output perfectly.
+The helper's text/JSON/JSONL anchors automate exact location replay; they do not
+establish human authorship, permissions, professional quality or independent truth.
+
+Pass a metadata JSON file through `add --metadata metadata.json`. For example:
+`{"parent_path":"/absolute/original.jsonl","parent_sha256":"ORIGINAL_HASH","anchor":{"kind":"jsonl","line":42,"pointer":["payload","content",0,"text"],"start":0,"end":80}}`.
+Offsets are Unicode characters in the selected decoded string, end exclusive;
+JSONL line numbers start at 1. `kind:"json"` uses an array of exact object keys and
+array indices, e.g. `[3,"current_text"]`, without `line`. `kind:"text"` omits the
+pointer and slices the original UTF-8 text. Use actual inspected locations, never
+guess offsets. New mail/chat imports populate anchors automatically; old records
+remain mechanical-only until their source mapping is independently established.
+
 Public availability, attribution and certainty of human authorship are different
 questions. Prefer permissioned/user-owned work. Respect source licenses, required
 attribution and applicable quotation limits; a patchwork from one website still
@@ -29,6 +52,13 @@ original. If useful as background, segregate it. Methods and facts must stand on
 their evidence independently of authorship. Strict applies the narrower eligibility
 in strict.md. A user can ask for a broader attributed-source policy; describe that
 qualification without silently relabelling it as human-only strict.
+
+Source choice follows the task, not convenience. Unless restricted to the user's
+own writing, search appropriate external human originals when local chat/copy is
+inadequate. Keep clear search coverage and reuse limits. If access or applicable
+quotation limits prevent useful literal coverage, disclose that specific gap; never
+call a partial excerpt collection a completed explanation. Sources do not need to
+be publicly online when an adequate original is already supplied.
 
 Adapt the correct things. Replacing a customer's name does not transfer another
 customer's result. Check units, geography, dates, pronouns, assumptions and offer

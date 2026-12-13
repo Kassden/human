@@ -87,6 +87,75 @@ class ImportTests(unittest.TestCase):
             self.assertIsInstance(stored, dict)
             self.assertEqual(path.read_text(), json.dumps([row]))
 
+    def test_sorted_mail_anchors_replay_native_indices_and_unicode(self):
+        from human import _fresh, read_store, verify
+        rows = [self.row(date='2025-01-01', current_text='  Old 🐈 words.  '),
+                self.row(date='2026-01-01', current_text='\n 新的 e\u0301 message. \n\nOn Monday Other wrote:\nQuote.')]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            parent = tmp / 'mail.json'
+            parent.write_text(json.dumps(rows, ensure_ascii=False))
+            candidates, counts = imp.email_candidates(rows, ['author@example.test'], 10)
+            self.assertEqual([c['metadata']['anchor']['pointer'] for c in candidates],
+                             [[1, 'current_text'], [0, 'current_text']])
+            store = tmp / 'store'
+            imp.ingest(store, parent, 'fixture-author', 'email', candidates, counts)
+            for record in read_store(store)['sources'].values():
+                anchor = record['metadata']['anchor']
+                body = rows[anchor['pointer'][0]]['current_text']
+                self.assertEqual(body[anchor['start']:anchor['end']], record['text'])
+                self.assertEqual(_fresh(record), record['text'])
+                self.assertEqual(record['origin'], 'attributed')
+            result = verify(store, author='fixture-author', require_anchors=True)
+            self.assertTrue(result['original_mapping_verified'])
+
+    def test_conversation_import_cli_anchors_frozen_native_parts(self):
+        from human import _fresh, read_store, verify
+        rows = [{'type': 'session_meta', 'payload': {}},
+                {'type': 'response_item', 'payload': {'type': 'message', 'role': 'assistant',
+                 'content': [{'type': 'output_text', 'text': 'Assistant text.'}]}},
+                {'type': 'response_item', 'payload': {'type': 'message', 'role': 'user',
+                 'content': [{'type': 'image'}, {'type': 'input_text', 'text': ' 你好 🐈 e\u0301. '}]}}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            parent = tmp / 'active.jsonl'
+            parent.write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows) + '\n')
+            store = tmp / 'store'
+            run = subprocess.run([sys.executable, str(SCRIPTS / 'human_import.py'), '--store', str(store),
+                                  'conversation', '--file', str(parent), '--author', 'fixture-author'],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            record, = read_store(store)['sources'].values()
+            anchor = record['metadata']['anchor']
+            self.assertEqual(anchor, {'kind': 'jsonl', 'line': 3,
+                'pointer': ['payload', 'content', 1, 'text'], 'start': 1, 'end': 9})
+            self.assertEqual(_fresh(record), '你好 🐈 e\u0301.')
+            self.assertEqual(record['metadata']['locator']['part'], 1)
+            self.assertEqual(record['origin'], 'attributed')
+            with parent.open('a') as stream:
+                stream.write('{}\n')
+            self.assertTrue(verify(store, require_anchors=True)['original_mapping_verified'])
+
+    def test_import_refresh_preserves_unanchored_old_record_without_rewrite(self):
+        from human import add_source, read_store, verify
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            store = tmp / 'store'
+            parent = tmp / 'mail.json'
+            rows = [self.row(current_text='Legacy example.')]
+            parent.write_text(json.dumps(rows))
+            snapshot = tmp / 'old.txt'
+            snapshot.write_text('Legacy example.')
+            old = add_source(store, snapshot, 'fixture-author', 'attributed', 'Old assertion', 'email')
+            before = (store / 'store.json').read_bytes()
+            candidates, counts = imp.email_candidates(rows, ['author@example.test'], 10)
+            report = imp.ingest(store, parent, 'fixture-author', 'email', candidates, counts)
+            self.assertEqual(report['source_ids'], [old['id']])
+            self.assertEqual((store / 'store.json').read_bytes(), before)
+            self.assertNotIn('anchor', read_store(store)['sources'][old['id']]['metadata'])
+            with self.assertRaisesRegex(ValueError, 'Actual original anchors required'):
+                verify(store, require_anchors=True)
+
     def test_active_conversation_snapshot_survives_append(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
