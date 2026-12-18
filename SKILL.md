@@ -83,6 +83,16 @@ For explicit adaptation, read [adapt](references/adapt.md). Keep factual evidenc
 separate from wording evidence: a well-written external passage does not verify
 the user's numbers or business assumptions.
 
+For any communication intended for third parties, read [outbound](references/outbound.md).
+Keep internal engineering checks, approval status, unresolved internal decisions
+and agent-process commentary in internal notes. Include qualifications only when
+requested by the user, required for disclosure, or needed by the recipient to act
+or decide accurately. Apply this to emails, messages, proposals, reports and
+attachments. Resolve issues that prevent accurate communication before sending.
+Review the actual outgoing recipients and complete content. Use the outbound
+checker and a contextual review; recheck any changed content. Writing or passing
+a check never supplies authorization to send.
+
 Before declaring a substantial deliverable complete:
 
 - [ ] Every original required topic is covered; any remaining gap is visibly partial.
