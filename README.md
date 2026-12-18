@@ -87,6 +87,13 @@ strict reuse. [Personal writing](references/me.md) explains profiles and imports
 
 ## Optional helpers
 
+For third-party communication, HUMAN keeps internal engineering and process notes
+in the work record. A separate outgoing check reviews what the recipient needs,
+retains necessary disclosures and binds the review to the exact message and
+attachment bytes. Edits require a fresh review. The optional hook checks configured
+send calls before execution. See [outgoing communication](references/outbound.md)
+for setup, supported paths, review examples and user controls.
+
 The bundled scripts use Python 3.11 or later on macOS or Linux. Each exposes its
 arguments through `--help`:
 
@@ -101,6 +108,7 @@ python3 scripts/human_document.py --help
 | `human.py` | Inspect a private source store, select exact units, assemble text, replay source checks and build profiles. |
 | `human_import.py` | Import bounded normalized email records or structured Codex user messages. |
 | `human_document.py` | Extract final text and check required topics against exact spans in the delivered artifact. |
+| `human_outbound.py` | Scan third-party content, record contextual review, check freshness and install a scoped send hook. |
 
 PDF readback uses Poppler's `pdftotext`. DOCX extraction uses the Python standard
 library. Mechanical checks cover copying, source freshness and document coverage;
