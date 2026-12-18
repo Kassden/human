@@ -7,6 +7,12 @@ and child lifecycle. Reuse its source/evidence references; do not create a compe
 plan, status ledger, Stop hook or permission gate. A provenance sidecar describes
 a deliverable, not whether an agent may work.
 
+The separate [outbound check](outbound.md) can inspect an explicitly configured
+third-party send call before it executes. It owns no task authority or continuation
+state. Megaskill coordinates review and corrections; its lifecycle hooks retain
+their existing observation/retry behavior. Outbound receipts are private local
+attestations of exact content and never supply permission to contact a third party.
+
 Completion requires the original outcome and retained coverage, not a successful
 copy check. Link each required topic to final-artifact evidence and separate factual
 inputs from wording sources. Megaskill acceptance must not shrink to the source
