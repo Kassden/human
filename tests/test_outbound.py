@@ -292,5 +292,20 @@ class OutboundTests(unittest.TestCase):
         self.assertEqual(json.loads(denied.stdout)['hookSpecificOutput']['permissionDecision'], 'deny')
 
 
+    def test_deeply_nested_event_and_receipt_return_structured_denial(self):
+        nested = '[' * 1200 + '0' + ']' * 1200
+        event = ('{"hook_event_name":"PreToolUse","tool_name":"' + outbound.SEND
+                 + '","tool_input":{"extra":' + nested + '}}')
+        result = self.cli('hook', '--tool', outbound.SEND, stdin=event)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['hookSpecificOutput']['permissionDecision'], 'deny')
+        self.assertNotIn('Traceback', result.stderr)
+        scan, _ = self.approve()
+        (self.store / (scan['fingerprint'] + '.json')).write_text(nested)
+        result = self.cli('hook', '--tool', outbound.SEND, stdin=json.dumps(self.payload()))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['hookSpecificOutput']['permissionDecision'], 'deny')
+
+
 if __name__ == '__main__':
     unittest.main()

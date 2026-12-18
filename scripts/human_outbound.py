@@ -224,7 +224,7 @@ def hook(payload, tools, store):
     try:
         gate(payload['tool_name'], payload.get('tool_input'), payload.get('cwd', os.getcwd()), store)
         return {}  # Do not grant or override native authorization.
-    except (ValueError, OSError, TypeError, KeyError) as exc:
+    except (ValueError, OSError, TypeError, KeyError, RecursionError) as exc:
         return {'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                       'permissionDecisionReason': 'HUMAN outbound: ' + str(exc)}}
 
@@ -283,7 +283,7 @@ def main():
                 result = scan if args.command == 'scan' else attest(scan, load(args.review), args.store, args.ttl)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
-    except (ValueError, OSError, TypeError, KeyError) as exc:
+    except (ValueError, OSError, TypeError, KeyError, RecursionError) as exc:
         # Malformed matching input must not silently pass through the hook.
         if args.command == 'hook':
             print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse',
